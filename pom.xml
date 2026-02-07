@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Simple Maven configuration for the DndApp project.  This configuration
+    declares dependencies required by TeaVM and configures the TeaVM Maven
+    plugin so that running `mvn package` produces JavaScript output.  The
+    `mainClass` is set to the entry point in our Java code (see
+    src/main/java/com/dndapp/DndApp.java).  The plugin is instructed to
+    include a basic HTML page in the output (``mainPageIncluded``), so when
+    the build completes there will be a generated ``index.html`` that
+    references the compiled JavaScript.  You can open this HTML page in a
+    browser to view the compiled application.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+                             http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.dndapp</groupId>
+    <artifactId>dndapp</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <packaging>jar</packaging>
+
+    <properties>
+        <!--
+            Specify the version of TeaVM used throughout the project.  If
+            TeaVM releases a new version in the future, you can update this
+            property in a single place.  At the time of writing, 0.13.0 is
+            the latest stable release.
+        -->
+        <teavm.version>0.13.0</teavm.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+    </properties>
+
+    <dependencies>
+        <!--
+            TeaVM runtime library providing core Java class emulation.  This
+            dependency is mandatory when using TeaVM to compile Java code to
+            JavaScript.
+        -->
+        <dependency>
+            <groupId>org.teavm</groupId>
+            <artifactId>teavm-classlib</artifactId>
+            <version>${teavm.version}</version>
+        </dependency>
+
+        <!--
+            The JSO package exposes annotations and interfaces that allow
+            Java code to interact with JavaScript and the browser's DOM.  We
+            use this to define a native method that sets up our UI.
+        -->
+        <dependency>
+            <groupId>org.teavm</groupId>
+            <artifactId>teavm-jso</artifactId>
+            <version>${teavm.version}</version>
+        </dependency>
+
+        <!--
+            Additional predefined DOM wrappers.  These wrappers provide
+            strongly-typed access to many browser APIs.  Including this
+            dependency is optional for our simple example but makes it easy
+            to extend the project later.
+        -->
+        <dependency>
+            <groupId>org.teavm</groupId>
+            <artifactId>teavm-jso-apis</artifactId>
+            <version>${teavm.version}</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!--
+                Configure the TeaVM Maven plugin.  The plugin translates our
+                compiled Java bytecode into JavaScript during the
+                ``process-classes`` phase.  It generates the output in
+                ``target/javascript`` by default.  By setting
+                ``mainPageIncluded`` to true, the plugin produces a simple
+                ``index.html`` file that automatically loads the compiled
+                JavaScript and invokes our ``main`` method.  When developing
+                locally you can run ``mvn package`` and then open the
+                generated ``target/javascript/index.html`` to see the UI.
+            -->
+            <plugin>
+                <groupId>org.teavm</groupId>
+                <artifactId>teavm-maven-plugin</artifactId>
+                <version>${teavm.version}</version>
+                <executions>
+                    <execution>
+                        <phase>process-classes</phase>
+                        <goals>
+                            <goal>compile</goal>
+                        </goals>
+                        <configuration>
+                            <mainClass>com.dndapp.DndApp</mainClass>
+                            <mainPageIncluded>true</mainPageIncluded>
+                            <debugInformationGenerated>true</debugInformationGenerated>
+                            <sourceMapsGenerated>true</sourceMapsGenerated>
+                            <!--
+                                Use non-minified output to make it easier to
+                                inspect generated JavaScript.  For production
+                                builds you can set this to true.
+                            -->
+                            <minifying>false</minifying>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>
